@@ -1,0 +1,124 @@
+ARENA DOS NÚMEROS - Duelo de Expressões Medievais
+Jogo de cartas de matemática em C + Allegro 5
+=====================================================
+
+COMO JOGAR (O JEITO MAIS FÁCIL - não precisa criar projeto nenhum)
+1. Extraia o .zip inteiro (botão direito > Extrair tudo). Não abra o jogo de dentro do .zip.
+2. Dê dois cliques em JOGAR.bat. Ele acha o Visual Studio, baixa o Allegro sozinho (só na primeira vez,
+   precisa de internet), compila e abre o jogo. Se o Windows avisar "O Windows protegeu o computador":
+   Mais informações > Executar assim mesmo.
+3. Depois da primeira vez o jogo fica pronto como ARENA_DOS_NUMEROS.exe nesta mesma pasta (do lado da pasta assets).
+   Dá para abrir direto com dois cliques, sem Visual Studio e sem DLLs (o Allegro vai embutido no .exe).
+   Se mexer no main.c, é só dar dois cliques no JOGAR.bat de novo que ele recompila.
+Precisa do Visual Studio com "Desenvolvimento para desktop com C++" (Visual Studio Installer > Modificar).
+
+PELO VISUAL STUDIO: abra o ARENA_DOS_NUMEROS.sln e aperte Ctrl+F5. O projeto já vem pronto
+(Allegro por NuGet com "Static Monolith Release", runtime /MT, /utf-8, sem cabeçalho pré-compilado).
+Na primeira vez o Visual Studio baixa o Allegro sozinho (precisa de internet).
+Se der erro de pacote: botão direito na Solução > "Restaurar Pacotes NuGet" e rode de novo.
+
+JEITO ANTIGO (num projeto seu, criado do zero no Visual Studio)
+1. Crie um projeto vazio (C++ > Projeto Vazio) e apague qualquer .cpp que vier junto.
+2. Copie esta pasta inteira para o seu PC. Em "Projeto > Adicionar Item Existente", adicione o main.c.
+3. Instale o Allegro: "Ferramentas > Gerenciador de Pacotes NuGet > Gerenciar Pacotes para a Solução",
+   procure "Allegro" e instale no projeto (o mesmo que você usa nos outros jogos).
+4. A pasta "assets" tem que ficar do lado do main.c (o jogo também procura nas pastas acima e ao lado do .exe).
+5. Rode (Ctrl+F5).
+
+Se aparecer erro "pch.h" / "stdafx.h": Propriedades do projeto > C/C++ > Cabeçalhos pré-compilados > "Não usar".
+Se os acentos ou símbolos (×, ², √, −) saírem estranhos: Propriedades > C/C++ > Linha de Comando > adicione  /utf-8
+Se faltar alguma imagem/som, o jogo avisa no console e usa um quadrado rosa no lugar (não trava).
+O jogo cria arquivinhos de texto na pasta do projeto (ao lado da pasta assets):
+  recorde.txt, ranking.txt (top 5), conquistas.txt, config.txt (nível, volume, tutorial)
+  progresso.txt (botão Continuar) e heroi.txt (nome do herói). Pode apagar quando quiser para "zerar" o que quiser.
+
+Com MinGW/Linux:  make   (precisa do Allegro 5 instalado com pkg-config)
+
+MENU
+  Jogar / Novo jogo, Continuar (aparece quando há progresso salvo), Nível (Fácil, Normal, Difícil),
+  Volume (- e +), Como jogar, Ranking (top 5 + conquistas), Sair.
+
+CONTROLES
+  Mouse ou teclas 1 a 5 ..... escolher carta          ESPAÇO ........ rolar o dado / continuar
+  Números + ENTER ........... responder               BACKSPACE ..... apagar
+  E ......................... terminar o turno        ESC ........... cancelar carta / voltar ao menu
+  1, 2 ou 3 (depois da vitória) escolher a carta bônus   M ........... liga/desliga o som
+  No menu: ENTER jogar, C continuar, D nível, T tutorial liga/desliga, P ranking,
+           setas esquerda/direita volume, H ajuda
+  F11 ....................... tela cheia
+
+COMO O JOGO FUNCIONA
+- NOME DO HERÓI: ao clicar em Jogar (ou ENTER no menu) você digita o nome do seu herói (até 12 letras). Sem nome vira
+  Sir Pitágoras. O nome fica salvo em heroi.txt e já vem preenchido da próxima vez; aparece na batalha e no ranking.
+- CENÁRIOS: no Mundo 1 cada inimigo tem um cenário (floresta, cemitério, campo da lua, caverna, salão vermelho,
+  laboratório do mago e salão do trono). Os personagens ficam alinhados com o chão de cada um.
+  Para trocar/ajustar: ferramentas/cenarios/cenario_N.jpg + tabela CEN em ferramentas/gerar_cenarios.py (PE = altura do chão).
+- NÍVEL DIFÍCIL: tem tempo para responder (15 segundos por conta, barra na tela) e vale 50% mais pontos.
+  Fácil e Normal não têm limite de tempo. O tutorial também aparece (uma vez) na primeira partida no Difícil.
+- Na primeira partida aparece um TUTORIAL interativo (balões de ajuda). A tecla T no menu liga de novo.
+- A cada rodada você recebe 5 cartas NOVAS; as antigas somem.
+- Cada carta é um modelo de expressão com X e um efeito: GOLPE (dano), ESCUDO (bloqueia o ataque do inimigo
+  no turno) ou POÇÃO (cura metade do resultado).
+- 14 tipos de conta: soma, produto, potência, logaritmo, expressão mista, raiz quadrada, divisão exata,
+  porcentagem, negativos (|3 - 8| = 5), frações (3/4 de 20), equações (3n + 4 = 22, ache o n),
+  DECIMAIS (0,5 × 20; 6 ÷ 0,25), SISTEMAS (m + n = 17 e m - n = 9, ache o m) e PROBABILIDADE (7 em 20 = ?%).
+- Escolha a carta, ROLE O DADO: o número sorteado entra no lugar do X. Calcule e digite o resultado.
+  Do Cavaleiro Negro em diante são 2 DADOS e o X é a soma deles.
+- Acertou: o efeito acontece. Errou: a carta se perde e o jogo mostra a resolução passo a passo.
+- 2 ações por turno (3 no Fácil). O inimigo mostra o ataque que vai fazer; a cada 3 rodadas o ataque é FORTE.
+- Depois de cada batalha você escolhe 1 entre 3 CARTAS BÔNUS (mais dano, mais escudo, poção maior, mais vida,
+  armadura, dado viciado). O bônus vale até o fim da partida. Aí o jogo salva um checkpoint (botão Continuar).
+- 10 batalhas em 2 mundos. MUNDO 1: Goblin, Esqueleto, Orc, Troll de Pedra, Cavaleiro Negro, Mago Sombrio e
+  Dragão dos Números. MUNDO 2 (Reino de Gelo): Lobo de Gelo, Golem de Cristal e o Rei Lich.
+- Os personagens andam até a posição, respiram, se inclinam ao atacar e caem ao serem derrotados.
+  O Dragão bate as asas e sopra fogo; o Mago e o Rei Lich lançam orbes mágicos.
+- 4 músicas (menu, batalha, chefe e chefe final) e sons de ataque diferentes para cada inimigo.
+- 12 CONQUISTAS (ex.: acertar 10 seguidas, vencer sem perder vida, zerar no Difícil) com aviso na tela.
+- No fim da partida: DESEMPENHO por tipo de conta (o que treinar), pontos, recorde e, se entrar no
+  TOP 5, você digita seu nome para o RANKING.
+
+O QUE TEM NA PASTA
+  main.c ............................. todo o código do jogo (comentado em português)
+  assets/imagens ..................... cartas, personagens, cenários dos 2 mundos, dados, botões (PNG)
+  assets/sons ........................ 4 músicas medievais e os efeitos (WAV)
+  assets/fontes ...................... DejaVu Serif Bold (fonte livre)
+  ferramentas/gerar_imagens.py ....... desenha TODAS as imagens (Python + pillow + numpy)
+  ferramentas/personagens/ ........... as fotos originais em pixel art (Heroi, Inimigo 1 a 7), guardadas de reserva
+  ferramentas/gerar_cenarios.py ...... prepara os 7 cenários de batalha (ajusta a altura do chão)
+  ferramentas/gerar_menu.py .......... gera o fundo do menu (a partir de fundo_menu_original.jpg) e os botões
+  ferramentas/gerar_sons.py .......... sintetiza TODOS os sons (Python + numpy)
+  PROMPT_CONTINUAR.txt ............... prompt pronto para continuar o jogo em outra conversa
+
+COMO MEXER NAS COISAS (no main.c)
+  Inimigos (vida e ataque) ........... tabela INIM          Quais batalhas têm 2 dados .... inicia_batalha()
+  Níveis de dificuldade .............. tabela DIF  (ações por turno, vida do herói, força dos inimigos em %)
+  Tipos de cartas e números .......... gera_carta()  /  contas em calcula(), monta_expr(), monta_resolucao()
+  Cartas bônus ....................... tabelas PERK_* e função escolhe_bonus()
+  Conquistas ......................... tabelas CONQ_* e função ganha_conquista()
+  Tutorial ........................... tabelas TUT_TXT e TUT_FASE
+  Pontuação .......................... função fecha_partida()
+  Imagens/sons novos ................. mexa nos scripts de ferramentas/ e rode: python gerar_imagens.py
+
+O QUE JÁ FOI FEITO
+  O jogo (JOGAR.bat e o .exe) NÃO usa Python. Python só aparece nas ferramentas opcionais de ferramentas/.
+  PERSONAGENS NOVOS (fotos em pixel art): Herói = cavaleiro de armadura prata; Mundo 1 na ordem das fotos: Goblin (1),
+  Esqueleto (2), Orc (3), Troll de Pedra = golem de pedra (4), Cavaleiro Negro (5), Mago Sombrio (6), Dragão (7).
+  O Mundo 2 (Lobo de Gelo, Golem de Cristal, Rei Lich) continua com as imagens antigas. As animações (andar, atacar,
+  tremer, cair, fogo do dragão, orbe do mago) continuam feitas por código e funcionam com as imagens novas.
+  PARA TROCAR UM PERSONAGEM (sem Python, sem programa nenhum): substitua o PNG em assets/imagens pelo seu, com o MESMO NOME:
+    heroi.png, inimigo_goblin.png, inimigo_esqueleto.png, inimigo_orc.png, inimigo_troll.png,
+    inimigo_cavaleiro.png, inimigo_mago.png, inimigo_dragao.png.
+  A imagem precisa ter FUNDO TRANSPARENTE e os pés encostados na borda de baixo. Tamanhos atuais: herói 260x310,
+  inimigos 320x310 (dragão 360x310); tamanhos parecidos funcionam, o jogo centraliza sozinho. Depois é só rodar o JOGAR.bat.
+  Jogo completo do menu até a vitória final: 3 níveis, 10 inimigos em 2 mundos, 14 tipos de conta, 1 ou 2 dados,
+  cartas bônus, volume, tutorial, conquistas, ranking top 5, salvar progresso/configurações/recorde,
+  desempenho por tipo de conta, animações dos personagens, efeitos de golpe/escudo/cura, 4 músicas, tela cheia.
+  Testado com um Allegro simulado + jogador robô (milhões de eventos, sem travar nem vazar memória) e o
+  equilíbrio dos 3 níveis foi ajustado por simulação.
+  AINDA NÃO foi testado com o Allegro de verdade nem ouvido/visto rodando - se der erro, me mande a mensagem.
+
+O QUE FALTA / IDEIAS
+  - Conferir no seu PC (compilação, tamanho da janela, volume dos sons).
+  - Modo para 2 jogadores (alternando os turnos) e um Mundo 3.
+  - Animação por quadros (sprite sheets) em vez da animação feita por código.
+  - Modo treino (escolher o tipo de conta) e mais conquistas.

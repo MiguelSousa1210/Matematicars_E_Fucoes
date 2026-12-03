@@ -1,0 +1,1 @@
+﻿D:\ARENA_MEDIEVAL_MATH21\ARENA_MEDIEVAL_MATH\ARENA_DOS_NUMEROS.vcxproj(83,5): error : Faltam os pacotes NuGet do Allegro. Clique com o botao direito na Solucao e escolha Restaurar Pacotes NuGet (precisa de internet). Arquivo ausente: packages\AllegroDeps.1.16.0\build\native\AllegroDeps.targets.
